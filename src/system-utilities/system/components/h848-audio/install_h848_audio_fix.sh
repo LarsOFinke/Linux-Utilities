@@ -79,22 +79,6 @@ if ! systemctl --user is-active --quiet pipewire.service; then
     systemctl --user enable --now pipewire.socket pipewire-pulse.socket 2>/dev/null || true
 fi
 
-# Vorhandene Softwarelautstärke nach Möglichkeit erhalten.
-PREVIOUS_VOLUME="50%"
-CURRENT_SINK="$(
-    LC_ALL=C pactl list short sinks 2>/dev/null |
-        awk '$2 ~ /^alsa_output\.usb-XiiSound_Technology_Corporation_H848_/ &&
-             $2 ~ /\.analog-stereo$/ { print $2; exit }'
-)"
-if [[ -n "${CURRENT_SINK}" ]]; then
-    DETECTED_VOLUME="$(
-        LC_ALL=C pactl get-sink-volume "${CURRENT_SINK}" 2>/dev/null |
-            sed -n 's/.*front-left: [^/]*\/ *\([0-9]\+%\).*/\1/p' |
-            head -n 1
-    )"
-    [[ -n "${DETECTED_VOLUME}" ]] && PREVIOUS_VOLUME="${DETECTED_VOLUME}"
-fi
-
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="${HOME}/.local/state/h848-audio-fix/backups/${TIMESTAMP}"
 mkdir -p "${BACKUP_DIR}"
@@ -175,29 +159,15 @@ else
     log "Die Konfiguration wird trotzdem installiert und beim nächsten Anschließen angewendet."
 fi
 
+if systemctl --user is-active --quiet h848-audio-guard.service; then
+    systemctl --user stop h848-audio-guard.service
+fi
+
 log "Starte PipeWire und WirePlumber neu …"
 restart_audio || die "WirePlumber/PipeWire konnte nach der Konfigurationsänderung nicht sauber neu gestartet werden."
 
-systemctl --user enable --now h848-audio-guard.service
-
-# Einmal sofort anwenden und beide PipeWire-Kanäle auf denselben
-# Software-Lautstärkewert setzen.
-"${GUARD}" --once
-sleep 0.5
-
-NEW_SINK="$(
-    LC_ALL=C pactl list short sinks 2>/dev/null |
-        awk '$2 ~ /^alsa_output\.usb-XiiSound_Technology_Corporation_H848_/ &&
-             $2 ~ /\.analog-stereo$/ { print $2; exit }'
-)"
-
-if [[ -n "${NEW_SINK}" ]]; then
-    pactl set-sink-volume "${NEW_SINK}" "${PREVIOUS_VOLUME}"
-    pactl set-sink-mute "${NEW_SINK}" 0
-    log "Linker und rechter Softwarekanal wurden gemeinsam auf ${PREVIOUS_VOLUME} gesetzt."
-else
-    log "Das H848 ist nicht verbunden; die Lautstärke wird beim nächsten Anschließen geregelt."
-fi
+systemctl --user enable h848-audio-guard.service
+systemctl --user restart h848-audio-guard.service
 
 log "Installation abgeschlossen."
 log "Stereotest:"

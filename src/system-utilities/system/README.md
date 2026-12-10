@@ -30,3 +30,7 @@ Interactive root setup and uninstall first ask for `system`, then show a sub-mod
 `system-utils h848-audio install` configures PipeWire/WirePlumber for the Redragon H848 USB audio device on Ubuntu or compatible APT-based systems. Use `system-utils h848-audio uninstall` to restore original configuration files and remove files created by the installer. It stores timestamped backups under `${HOME}/.local/state/h848-audio-fix/backups/` and original files under `original/`. Run `bash src/system-utilities/system/tests/h848_uninstall_test.sh` for the mocked uninstall check.
 
 The `system-utils` executable unpacks its WirePlumber 0.4/0.5 and systemd templates into private temporary storage while it runs. It copies the selected templates into their user configuration locations when the fix is applied.
+
+The WirePlumber rules configure the H848 stereo profile and software mixer. The guard adjusts the headset’s two hardware mixer channels only while the H848 is the default output. You can switch outputs and control software volume and mute in your desktop audio settings.
+
+If you already applied an earlier version, run `./main.sh update --component system:h848-audio` from the repository root, then run `system-utils h848-audio install` as your desktop user. The second command replaces and restarts the running guard.
