@@ -22,9 +22,21 @@ while true; do
         1|setup) action=setup ;;
         2|update) action=update ;;
         3|uninstall) action=uninstall ;;
+        h848-audio)
+            audio_fix="$repository/src/system-utilities/system/components/h848-audio/install_h848_audio_fix.sh"
+            if (( $# == 1 )); then
+                case "$1" in
+                    install) exec "$audio_fix" --install ;;
+                    uninstall) exec "$audio_fix" --uninstall ;;
+                esac
+            fi
+            echo 'Usage: ./main.sh h848-audio {install|uninstall}' >&2
+            exit 2
+            ;;
         q|quit) exit 0 ;;
         -h|--help)
             echo 'Usage: ./main.sh [setup|update|uninstall] [options]'
+            echo '       ./main.sh h848-audio {install|uninstall}'
             exit 0
             ;;
         *) echo "Unknown action: $choice" >&2; exit 2 ;;

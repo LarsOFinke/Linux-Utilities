@@ -6,6 +6,8 @@ Setup, update, and uninstall require Python 3.9 or newer and a C compiler (`cc`)
 
 ## Install, update, and remove
 
+To apply or refresh the Redragon H848 audio fix, choose **6. H848 headset audio fix** in `./main.sh`, then **1. Apply or refresh**, or run `./main.sh h848-audio install` as your desktop user. The same menu offers restoration via `./main.sh h848-audio uninstall`.
+
 ```bash
 ./main.sh setup                         # interactive user install
 ./main.sh setup --module backup --module privacy

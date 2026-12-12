@@ -17,6 +17,16 @@ spec.loader.exec_module(menu)
 
 
 class MenuTests(unittest.TestCase):
+    def test_h848_menu_routes_apply_and_restore_and_can_go_back(self):
+        with patch.object(menu.sys.stdin, "isatty", return_value=True), \
+                patch("builtins.input", side_effect=["6", "b", "6", "1", "6", "2", "0"]), \
+                patch.object(menu.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+            self.assertEqual(menu.main(), 0)
+        self.assertEqual([call.args[0] for call in run.call_args_list], [
+            [str(ROOT / "main.sh"), "h848-audio", "install"],
+            [str(ROOT / "main.sh"), "h848-audio", "uninstall"],
+        ])
+
     def test_success_failure_and_back_return_to_menu(self):
         with patch.object(menu.sys.stdin, "isatty", return_value=True), \
                 patch("builtins.input", side_effect=["wrong", "4", "1", "1", "1", "0"]), \

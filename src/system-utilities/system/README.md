@@ -33,4 +33,4 @@ The `system-utils` executable unpacks its WirePlumber 0.4/0.5 and systemd templa
 
 The WirePlumber rules configure the H848 stereo profile and software mixer. The guard adjusts the headset’s two hardware mixer channels only while the H848 is the default output. You can switch outputs and control software volume and mute in your desktop audio settings.
 
-If you already applied an earlier version, run `./main.sh update --component system:h848-audio` from the repository root, then run `system-utils h848-audio install` as your desktop user. The second command replaces and restarts the running guard.
+From the repository root, choose **6. H848 headset audio fix** in `./main.sh` to apply, refresh, or restore the desktop audio configuration. You can also run `./main.sh h848-audio install` or `./main.sh h848-audio uninstall` as your desktop user. These actions run the fix from the checkout without requiring the bundled command. Applying or refreshing the fix replaces the guard and restarts desktop audio.
